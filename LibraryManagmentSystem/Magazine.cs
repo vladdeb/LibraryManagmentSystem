@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Text;
 
+namespace LibraryManagmentSystem;
+
 public class Magazine : LibraryItem
 {
     protected int _issueNumber;
@@ -10,6 +12,16 @@ public class Magazine : LibraryItem
         : base(id, title, year, publisherName, publisherCity) { 
         _issueNumber = issueNumber;
     }
+    public Magazine() { }
+    public override void Dispose()
+    {
+        
+    }
+    ~Magazine()
+    {
+        Dispose();
+    }
+
     public override string GetDescription()
     {
         String res = base.GetDescription();

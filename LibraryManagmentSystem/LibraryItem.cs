@@ -1,18 +1,27 @@
-﻿using System;
+﻿using LibraryManagmentSystem.Exceptions;
+using System;
 using System.Text;
+using System.Text.Json.Serialization;
+using System.Xml.Serialization;
 
-public abstract class LibraryItem
+namespace LibraryManagmentSystem;
+
+[XmlInclude(typeof(Book))]
+[XmlInclude(typeof(EBook))]
+[XmlInclude(typeof(AudioBook))]
+[XmlInclude(typeof(Magazine))]
+[XmlInclude(typeof(ScientificJournal))]
+public abstract class LibraryItem : IDisposable
 {
-    
-
     protected int _id;
-    public int Id { get { return _id; } }
+    public int Id { get { return _id; } init { _id = value; } }
+
     protected string _title;
     public string Title { get { return _title; } set { _title = value; } }
     protected int _year;
     public int Year { get { return _year; } set { _year = value; } }
     protected bool _isAvailable;
-    public bool IsAvailable { get { return _isAvailable; } }
+    public bool IsAvailable { get { return _isAvailable; } init { _isAvailable = value; } }
     public Publisher PublisherInfo;
     public LibraryItem(int id, string title, int year, string publisherName, string publisherCity)
     {
@@ -23,10 +32,24 @@ public abstract class LibraryItem
         PublisherInfo = new Publisher(publisherName, publisherCity);
     }
 
-    ~LibraryItem() { }
+    public LibraryItem()
+    {
+
+    }
+
+    public abstract void Dispose();
+
+    protected void FinalMessage()
+    {
+        Console.WriteLine("{1} with id {0} was destroyed", _id, GetTypeName());
+    }
+
+    ~LibraryItem() {
+        FinalMessage();
+    }
 
     public virtual string GetDescription() {
-        String res = String.Format("id: {0}; Title: {1}; Creation year: {2}; {3}; Publisher: {4}({5})",
+        String res = String.Format("id: {0}; Title: {1}; Creation year: {2}; {3}; Publisher: {4}({5}); ",
             _id,
             _title,
             _year,
@@ -44,7 +67,7 @@ public abstract class LibraryItem
         }
         else
         {
-            throw new EItemNotAvailable();
+            throw new EItemNotAvailableException();
         }
     }
     public virtual void Return()
@@ -55,15 +78,13 @@ public abstract class LibraryItem
     public abstract string GetTypeName();
 }
 
-public class Publisher
+public struct Publisher
 {
-    protected string _name;
-    protected string _city;
-    public string Name { get { return _name; } }
-    public string City { get { return _city; } }
+    public string Name;
+    public string City;
     public Publisher(string name, string city)
     {
-        _name = name;
-        _city = city;
+        Name = name;
+        City = city;
     }
 }
